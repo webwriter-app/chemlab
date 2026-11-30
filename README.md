@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Chemlab (`@webwriter/chemlab@2.1.3`)
-[License: MIT](LICENSE) · Version 2.1.3 · `npm install @webwriter/chemlab`
+# Chemlab (`@webwriter/chemlab@2.2.0`)
+[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/chemlab`
 
 Build molecules, explore the periodic table, and simulate chemistry experiments.
 <!-- webwriter:metadata:end -->
