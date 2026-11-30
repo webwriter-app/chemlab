@@ -142,6 +142,15 @@ const POLARITY_ICON = svg`<svg width="16" height="16" viewBox="0 0 16 16" aria-h
 	stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
 	<path d="M2 8h12m-3.5-3.5L14 8l-3.5 3.5M4 5.5v5" /></svg>`;
 
+/**
+ * Molecule builder with 3D and Lewis structure views: learners drag atoms from
+ * a periodic-table palette, bond them, and see shape, electron pairs, charges
+ * and formula; a catalogue offers molecules, ions and crystal lattices. An
+ * optional data block opens it on one structure. It can take elements from a
+ * periodic table and send structures to a ChemLab on the same page.
+ *
+ * @data {schemas/structure.schema.json} - Optional: the molecule or crystal it opens with, rewritten as learners edit.
+ */
 @customElement("webwriter-chemlab-molecule-builder")
 export class ChemLabMoleculeBuilder extends LitElementWw {
 	static styles = [builderStyles, atomicModelStyles];
@@ -164,8 +173,20 @@ export class ChemLabMoleculeBuilder extends LitElementWw {
 		lockedView: builderViewLockOption,
 		...INTERFACE_LOCK_OPTIONS,
 	};
+	/**
+	 * `id` of a periodic table on the page whose selected element becomes the
+	 * builder's current atom. Empty: no link.
+	 */
 	@property({ type: String, attribute: "element-source-id", reflect: true }) accessor elementSourceId = "";
+	/**
+	 * `id` of the ChemLab that receives structures the learner sends. Empty: the
+	 * page's only lab; with several, the learner picks one.
+	 */
 	@property({ type: String, attribute: "lab-id", reflect: true }) accessor labId = "";
+	/**
+	 * Stops the electrons circling in the shell (Bohr) atom model, for a calmer
+	 * display.
+	 */
 	@property({ type: Boolean, attribute: "pause-shell-electrons", reflect: true }) accessor pauseShellElectrons = false;
 	@property({ type: String, attribute: "locked-view", reflect: true }) accessor lockedView: ViewLock = "free";
 	@property({ type: Boolean, attribute: "hide-element-palette", reflect: true }) accessor hideElementPalette = false;
@@ -1083,6 +1104,13 @@ export class ChemLabMoleculeBuilder extends LitElementWw {
 			sites: crystal.sites.map(other => other.id === site.id ? { ...site, fractional, ion: undefined } : other) });
 	}
 
+	/**
+	 * Shows a catalogue entry read-only, as a ChemLab on the page does when a
+	 * learner opens one of its chemicals in the builder.
+	 *
+	 * @param key - the catalogue name of the entry
+	 * @returns whether the catalogue has the entry
+	 */
 	viewCatalogStructure(key: string): boolean {
 		if (!catalogEntry(key)) return false;
 		const overview = catalogAqueousStructure(key);
@@ -1102,7 +1130,13 @@ export class ChemLabMoleculeBuilder extends LitElementWw {
 		return true;
 	}
 
-	/** Opens an isolated element from another widget on the worksheet. */
+	/**
+	 * Opens an isolated element from another widget on the worksheet.
+	 *
+	 * @param atomicNumber - the element, 1 to 118
+	 * @param model - the atom model to show first, `"bohr"` or `"orbitals"`
+	 * @returns whether the atomic number was valid
+	 */
 	viewAtom(atomicNumber: number, model: AtomicModel = "bohr"): boolean {
 		if (!isAtomicNumber(atomicNumber)) return false;
 		this.viewStructure({ ...newMolecule(), name: symbol(atomicNumber),
@@ -1114,6 +1148,13 @@ export class ChemLabMoleculeBuilder extends LitElementWw {
 		return true;
 	}
 
+	/**
+	 * Shows a structure read-only, as a ChemLab on the page does for one of its
+	 * species. The learner's own draft is kept.
+	 *
+	 * @param snapshot - a structure in the format of the builder's data block
+	 * @returns whether the structure was valid
+	 */
 	viewStructure(snapshot: Structure): boolean {
 		const structure = readStructure(snapshot);
 		if (!structure) return false;

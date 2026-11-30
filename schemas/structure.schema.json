@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/chemlab@2/schemas/structure.schema.json",
+  "title": "Molecule Builder structure",
+  "description": "The data block of <webwriter-chemlab-molecule-builder>: one molecule or crystal. An invalid block is not opened. Lengths are in Å. The builder rewrites the block as learners edit, adding catalogKey, representation and crystal metadata (bravais, spaceGroup, conditions, temperatureK).",
+  "type": "object",
+  "required": [
+    "version",
+    "kind",
+    "name"
+  ],
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "crystal"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "cell",
+      "sites"
+    ]
+  },
+  "else": {
+    "required": [
+      "atoms",
+      "bonds"
+    ]
+  },
+  "properties": {
+    "version": {
+      "description": "Always 1.",
+      "const": 1
+    },
+    "kind": {
+      "description": "molecule: atoms and bonds; crystal: a unit cell with sites.",
+      "enum": [
+        "molecule",
+        "crystal"
+      ]
+    },
+    "name": {
+      "description": "Name shown with the structure.",
+      "type": "string",
+      "maxLength": 160
+    },
+    "source": {
+      "description": "Origin of the coordinates; keeps the saved Lewis layout as is.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "atoms": {
+      "description": "Molecule: at most 128 atoms.",
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/identity"
+          }
+        ],
+        "required": [
+          "diagram",
+          "position"
+        ],
+        "properties": {
+          "diagram": {
+            "description": "[x, y] in the Lewis view.",
+            "$ref": "#/$defs/point",
+            "maxItems": 2
+          },
+          "position": {
+            "description": "[x, y, z] in 3D.",
+            "$ref": "#/$defs/point",
+            "minItems": 3
+          }
+        }
+      }
+    },
+    "bonds": {
+      "description": "Molecule: bonds, one per pair of atoms.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "order"
+        ],
+        "properties": {
+          "from": {
+            "description": "Atom id.",
+            "type": "integer"
+          },
+          "to": {
+            "description": "Another atom id.",
+            "type": "integer"
+          },
+          "order": {
+            "description": "Bond order.",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "kind": {
+            "description": "Default covalent; ionic needs order 1.",
+            "enum": [
+              "ionic",
+              "covalent"
+            ]
+          },
+          "dative": {
+            "description": "Dative bond; not ionic.",
+            "const": true
+          }
+        }
+      }
+    },
+    "geometry": {
+      "description": "How positions were made: idealized, supplied or estimated. With neither it nor source, and every diagram at [0, 0], the builder computes positions and the Lewis layout itself.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "repeatUnit": {
+      "description": "Polymer repeat unit: 2 or more atom ids and the two of them it links on; ignored unless valid.",
+      "type": "object",
+      "required": [
+        "atoms",
+        "ends"
+      ],
+      "properties": {
+        "atoms": {
+          "description": "Atom ids.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "ends": {
+          "description": "Two of them.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "cell": {
+      "description": "Crystal: unit cell.",
+      "type": "object",
+      "required": [
+        "lengths",
+        "angles"
+      ],
+      "properties": {
+        "lengths": {
+          "description": "a, b, c in Å.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 200
+          }
+        },
+        "angles": {
+          "description": "α, β, γ in degrees.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 179
+          }
+        }
+      }
+    },
+    "sites": {
+      "description": "Crystal: at most 128 sites, each at its own position.",
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/identity"
+          }
+        ],
+        "required": [
+          "fractional"
+        ],
+        "properties": {
+          "fractional": {
+            "description": "Fractional coordinates, 0 ≤ value < 1.",
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 1
+            }
+          },
+          "occupancy": {
+            "description": "Occupied share, up to 1.",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "ion": {
+            "description": "Ion the site belongs to.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "required": [
+        "id",
+        "atomicNumber",
+        "charge"
+      ],
+      "properties": {
+        "id": {
+          "description": "Unique positive integer.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "atomicNumber": {
+          "description": "Element.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 118
+        },
+        "charge": {
+          "description": "Charge.",
+          "type": "integer",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "isotope": {
+          "description": "Mass number, at least the atomic number.",
+          "type": "integer",
+          "maximum": 400
+        }
+      }
+    },
+    "point": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": -10000,
+        "maximum": 10000
+      }
+    }
+  }
+}
