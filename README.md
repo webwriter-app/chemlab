@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Chemlab (`@webwriter/chemlab@2.1.2`)
-[License: MIT](LICENSE) · Version 2.1.2 · `npm install @webwriter/chemlab`
+# Chemlab (`@webwriter/chemlab@2.1.3`)
+[License: MIT](LICENSE) · Version 2.1.3 · `npm install @webwriter/chemlab`
 
 Build molecules, explore the periodic table, and simulate chemistry experiments.
 <!-- webwriter:metadata:end -->
@@ -49,6 +49,10 @@ side panel.
 | :-- | :-- | :-- | :-- |
 | `thumbnailbadges` | `boolean` | Debug aid: labels each structure thumbnail with the renderer that drew it. Leave it off in learning material. | `false` |
 | `showTitrationMarkers` (`show-titration-markers`) | `boolean` | Shows learners the equivalence, neutral and half-equivalence points on pH–volume diagrams of a titration; authors always see them. Every vessel reports its pH without a probe. Diagrams are not part of the setup: while a burette runs, the lab suggests the pH–volume diagram to the learner. The points are read from the recorded curve, so the equivalence point appears only once its volume has been added: give the burette more titrant than the equivalence volume. | `false` |
+| `hideComponentPalette` (`hide-component-palette`) | `boolean` | - | `false` |
+| `hideChemicalPalette` (`hide-chemical-palette`) | `boolean` | - | `false` |
+| `hideObjectActions` (`hide-object-actions`) | `boolean` | - | `false` |
+| `hideDiagramSystem` (`hide-diagram-system`) | `boolean` | - | `false` |
 | `moleculeBuilderId` (`molecule-builder-id`) | `string` | `id` of the Molecule Builder on the page that shows this lab's species in 3D. Empty: the page's builder, if there is exactly one. | `""` |
 
 **Data block:** The bench setup: species, solutions, and glassware and devices with their positions and wiring.
@@ -413,9 +417,10 @@ side panel.
 </details>
 
 **Methods:**
+- `resetCanvas()`: Returns the canvas to the layout the widget was embedded with. This is the learner's way back after trying things out; authoring keeps its own history in the worksheet, so the button only appears outside it. The measurements and diagrams of the abandoned run go with it, because their sources no longer exist.
 - `reviewBuilderStructure(snapshot)`: Receives a structure that a Molecule Builder on the same page sends to this lab and opens it for review as a new chemical.
 
-**Editing config:** `label: Chemistry Lab`
+**Editing config:** `content: script?` · `label: Chemistry Lab`
 
 ## `ChemLabPeriodicTable` (`<webwriter-chemlab-periodic-table>`)
 
@@ -430,10 +435,15 @@ Builder on the same page can take its selection (`element-source-id`).
 | `initialElement` (`initial-element`) | `number \| null` | Atomic number (1–118) of the element selected when the page opens, e.g. `8` for oxygen. Without it, or with another value, none is selected. | `null` |
 | `view` | `"auto" \| "table" \| "list"` | Layout: `auto` shows the grid and switches to a list below 680 px width, `table` always the grid, `list` always the list. Learners can switch it; other values mean `auto`. | `"auto"` |
 | `pauseShellElectrons` (`pause-shell-electrons`) | `boolean` | Stops the electrons circling in the shell (Bohr) atom model of the data card, for a calmer display. | `false` |
+| `hideFilters` (`hide-filters`) | `boolean` | - | `false` |
+| `hideModes` (`hide-modes`) | `boolean` | - | `false` |
+| `hideLayoutSwitch` (`hide-layout-switch`) | `boolean` | - | `false` |
+| `hideInfo` (`hide-info`) | `boolean` | - | `false` |
 
 **Properties:**
 - `selectedAtomicNumber`: Currently selected atomic number, `null` when nothing is selected. Live property without attribute reflection. Invalid writes are ignored and keep the previous valid selection; a valid write dispatches no event.
-- `effectiveView`: Layout actually rendered: the learner's temporary choice wins over the author default.
+- `effectiveView`: Layout actually rendered. A learner's temporary choice wins over the authored default. With the layout switch locked there is no way to choose one, so the authored layout is the only one the learner sees.
+- `canAuthor`: Whether the viewer edits the worksheet. WebWriter marks the authoring view with `contenteditable`. A watched attribute change asks for a new render, so the locks follow the switch between authoring and learning without a reload.
 
 **Events:**
 - `chemlab:element-drag`: Picker mode inside the Molecule Builder only: a press on an element that may start dragging it onto the builder canvas.
@@ -444,7 +454,7 @@ Builder on the same page can take its selection (`element-source-id`).
 **Methods:**
 - `clearInitialElement()`: Removes the authored initial element. The native number option cannot always be cleared in the editor, so authors get an explicit action for it.
 
-**Editing config:** `label: Periodic Table`
+**Editing config:** `content: script?` · `label: Periodic Table`
 
 ## `ChemLabMoleculeBuilder` (`<webwriter-chemlab-molecule-builder>`)
 
@@ -459,6 +469,13 @@ periodic table and send structures to a ChemLab on the same page.
 | `elementSourceId` (`element-source-id`) | `string` | `id` of a periodic table on the page whose selected element becomes the builder's current atom. Empty: no link. | `""` |
 | `labId` (`lab-id`) | `string` | `id` of the ChemLab that receives structures the learner sends. Empty: the page's only lab; with several, the learner picks one. | `""` |
 | `pauseShellElectrons` (`pause-shell-electrons`) | `boolean` | Stops the electrons circling in the shell (Bohr) atom model, for a calmer display. | `false` |
+| `lockedView` (`locked-view`) | `ViewLock` | - | `"free"` |
+| `hideElementPalette` (`hide-element-palette`) | `boolean` | - | `false` |
+| `hideEditingTools` (`hide-editing-tools`) | `boolean` | - | `false` |
+| `hideCanvasControls` (`hide-canvas-controls`) | `boolean` | - | `false` |
+| `hideModelCard` (`hide-model-card`) | `boolean` | - | `false` |
+| `hideSelectionCard` (`hide-selection-card`) | `boolean` | - | `false` |
+| `hideDocumentActions` (`hide-document-actions`) | `boolean` | - | `false` |
 
 **Data block:** Optional: the molecule or crystal it opens with, rewritten as learners edit.
 
@@ -741,6 +758,10 @@ periodic table and send structures to a ChemLab on the same page.
 ```
 
 </details>
+
+**Properties:**
+- `canAuthor`: WebWriter's editing state. Locks are authored here and bind elsewhere.
+- `view`: The view the canvas actually shows. A lock only binds outside authoring, so both representations stay editable, and a 3D lock falls back to the structure drawing when WebGL is unavailable.
 
 **Methods:**
 - `viewCatalogStructure(key)`: Shows a catalogue entry read-only, as a ChemLab on the page does when a learner opens one of its chemicals in the builder.

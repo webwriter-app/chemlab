@@ -23,7 +23,7 @@
                 "text": "object"
               },
               "static": true,
-              "default": "{ appearance: { label: { _: \"Appearance\", \"de-DE\": \"Darstellung\" }, collapsible: true, advanced: false }, analytics: { label: { _: \"xAPI\", \"de-DE\": \"xAPI\" }, collapsible: true, advanced: true }, }"
+              "default": "{ appearance: { label: { _: \"Appearance\", \"de-DE\": \"Darstellung\" }, collapsible: true, advanced: false }, interface: { label: { _: \"Learner interface\", \"de-DE\": \"Oberfläche für Lernende\" }, collapsible: true, advanced: false }, analytics: { label: { _: \"xAPI\", \"de-DE\": \"xAPI\" }, collapsible: true, advanced: true }, }"
             },
             {
               "kind": "field",
@@ -32,7 +32,7 @@
                 "text": "object"
               },
               "static": true,
-              "default": "{ moleculeBuilderId: { type: \"string\" as const, group: \"appearance\", attribute: \"molecule-builder-id\", label: { _: \"Linked Molecule Builder ID\", \"de-DE\": \"ID des verknüpften Molekülbaukastens\" }, }, newSmilesDrawer: { type: \"select\" as const, group: \"appearance\", label: { _: \"Experimental molecule drawing\", \"de-DE\": \"Experimentelle Moleküldarstellung\" }, options: [ { value: \"1\", label: { _: \"Enabled\", \"de-DE\": \"Aktiviert\" } }, { value: \"0\", label: { _: \"Disabled\", \"de-DE\": \"Deaktiviert\" } }, ], }, thumbnailBadges: { type: Boolean, group: \"appearance\", label: { _: \"Label thumbnail sources\", \"de-DE\": \"Vorschaubild-Quellen anzeigen\" }, }, enablexAPI: { type: Boolean, group: \"analytics\", label: { _: \"Send xAPI statements\", \"de-DE\": \"xAPI-Statements senden\" }, }, xAPIKey: { type: \"password\" as const, group: \"analytics\", label: { _: \"xAPI key\", \"de-DE\": \"xAPI-Schlüssel\" }, }, }"
+              "default": "{ moleculeBuilderId: { type: \"string\" as const, group: \"appearance\", attribute: \"molecule-builder-id\", label: { _: \"Linked Molecule Builder ID\", \"de-DE\": \"ID des verknüpften Molekülbaukastens\" }, }, newSmilesDrawer: { type: \"select\" as const, group: \"appearance\", label: { _: \"Experimental molecule drawing\", \"de-DE\": \"Experimentelle Moleküldarstellung\" }, options: [ { value: \"1\", label: { _: \"Enabled\", \"de-DE\": \"Aktiviert\" } }, { value: \"0\", label: { _: \"Disabled\", \"de-DE\": \"Deaktiviert\" } }, ], }, thumbnailBadges: { type: Boolean, group: \"appearance\", label: { _: \"Label thumbnail sources\", \"de-DE\": \"Vorschaubild-Quellen anzeigen\" }, }, enablexAPI: { type: Boolean, group: \"analytics\", label: { _: \"Send xAPI statements\", \"de-DE\": \"xAPI-Statements senden\" }, }, xAPIKey: { type: \"password\" as const, group: \"analytics\", label: { _: \"xAPI key\", \"de-DE\": \"xAPI-Schlüssel\" }, }, ...INTERFACE_LOCK_OPTIONS, }"
             },
             {
               "kind": "field",
@@ -85,6 +85,46 @@
             },
             {
               "kind": "field",
+              "name": "hideComponentPalette",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-component-palette",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideChemicalPalette",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-chemical-palette",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideObjectActions",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-object-actions",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideDiagramSystem",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-diagram-system",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "moleculeBuilderId",
               "type": {
                 "text": "string"
@@ -119,6 +159,24 @@
                   "text": "Promise<boolean>"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "resetCanvas",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Returns the canvas to the layout the widget was embedded with. This is\nthe learner's way back after trying things out; authoring keeps its own\nhistory in the worksheet, so the button only appears outside it. The\nmeasurements and diagrams of the abandoned run go with it, because their\nsources no longer exist."
+            },
+            {
+              "kind": "field",
+              "name": "activePourTarget",
+              "type": {
+                "text": "PIXI.Container | undefined"
+              },
+              "readonly": true
             },
             {
               "kind": "method",
@@ -158,6 +216,38 @@
               "default": "false",
               "description": "Shows learners the equivalence, neutral and half-equivalence points on\npH–volume diagrams of a titration; authors always see them. Every vessel\nreports its pH without a probe. Diagrams are not part of the setup: while\na burette runs, the lab suggests the pH–volume diagram to the learner.\nThe points are read from the recorded curve, so the equivalence point\nappears only once its volume has been added: give the burette more\ntitrant than the equivalence volume.",
               "fieldName": "showTitrationMarkers"
+            },
+            {
+              "name": "hide-component-palette",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideComponentPalette"
+            },
+            {
+              "name": "hide-chemical-palette",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideChemicalPalette"
+            },
+            {
+              "name": "hide-object-actions",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideObjectActions"
+            },
+            {
+              "name": "hide-diagram-system",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideDiagramSystem"
             },
             {
               "name": "molecule-builder-id",
@@ -619,7 +709,7 @@
                 "text": "object"
               },
               "static": true,
-              "default": "{ \"chemlab-atomic-figure\": AtomicFigure, \"sl-badge\": SlBadge, \"sl-button\": SlButton, \"sl-card\": SlCard, \"sl-carousel\": SlCarousel, \"sl-carousel-item\": SlCarouselItem, \"sl-dialog\": SlDialog, \"sl-divider\": SlDivider, \"sl-icon\": SlIcon, \"sl-icon-button\": SlIconButton, \"sl-input\": SlInput, \"sl-popup\": SlPopup, \"sl-spinner\": SlSpinner, \"sl-tag\": SlTag, \"sl-tooltip\": SlTooltip, }",
+              "default": "{ \"chemlab-atomic-figure\": AtomicFigure, \"sl-badge\": SlBadge, \"sl-button\": SlButton, \"sl-button-group\": SlButtonGroup, \"sl-card\": SlCard, \"sl-carousel\": SlCarousel, \"sl-carousel-item\": SlCarouselItem, \"sl-dialog\": SlDialog, \"sl-divider\": SlDivider, \"sl-icon\": SlIcon, \"sl-icon-button\": SlIconButton, \"sl-input\": SlInput, \"sl-popup\": SlPopup, \"sl-spinner\": SlSpinner, \"sl-tag\": SlTag, \"sl-tooltip\": SlTooltip, }",
               "description": "Shoelace components used inside the shadow root.\n\n`LitElementWw` renders through a scoped custom element registry, so a tag\nthat is missing here stays an unknown element: the toolbar would show the\nbare text of its buttons and options instead of the controls. The entries\nalso keep the component modules in the bundle, because the imports are\notherwise unused and get tree-shaken away. The list includes the elements\nthe components use in their own templates, because a scoped registry does\nnot inherit them from the global one."
             },
             {
@@ -629,7 +719,7 @@
                 "text": "object"
               },
               "static": true,
-              "default": "{ content: { label: localizedLabel(\"Content\", \"Inhalt\"), collapsible: true, advanced: false }, appearance: { label: localizedLabel(\"Appearance\", \"Darstellung\"), collapsible: true, advanced: false }, }"
+              "default": "{ content: { label: localizedLabel(\"Content\", \"Inhalt\"), collapsible: true, advanced: false }, appearance: { label: localizedLabel(\"Appearance\", \"Darstellung\"), collapsible: true, advanced: false }, interface: { label: localizedLabel(\"Learner interface\", \"Oberfläche für Lernende\"), collapsible: true, advanced: false }, }"
             },
             {
               "kind": "field",
@@ -638,7 +728,7 @@
                 "text": "object"
               },
               "static": true,
-              "default": "{ pauseShellElectrons: { ...pauseShellElectronsOption, group: \"appearance\" }, initialElement: { type: \"number\" as const, group: \"content\", attribute: \"initial-element\", label: localizedLabel(\"Initial element (atomic number)\", \"Startelement (Ordnungszahl)\"), description: localizedLabel( \"Atomic number from 1 to 118. Leave empty for no initial selection.\", \"Ordnungszahl von 1 bis 118. Leer lassen für keine Vorauswahl.\", ), min: 1, max: 118, step: 1, }, view: { type: \"select\" as const, group: \"appearance\", label: localizedLabel(\"Layout\", \"Darstellung\"), options: [ { value: \"auto\", label: localizedLabel(\"Automatic\", \"Automatisch\") }, { value: \"table\", label: localizedLabel(\"Table\", \"Tabelle\") }, { value: \"list\", label: localizedLabel(\"List\", \"Liste\") }, ], }, }"
+              "default": "{ pauseShellElectrons: { ...pauseShellElectronsOption, group: \"appearance\" }, ...INTERFACE_LOCK_OPTIONS, initialElement: { type: \"number\" as const, group: \"content\", attribute: \"initial-element\", label: localizedLabel(\"Initial element (atomic number)\", \"Startelement (Ordnungszahl)\"), description: localizedLabel( \"Atomic number from 1 to 118. Leave empty for no initial selection.\", \"Ordnungszahl von 1 bis 118. Leer lassen für keine Vorauswahl.\", ), min: 1, max: 118, step: 1, }, view: { type: \"select\" as const, group: \"appearance\", label: localizedLabel(\"Layout\", \"Darstellung\"), options: [ { value: \"auto\", label: localizedLabel(\"Automatic\", \"Automatisch\") }, { value: \"table\", label: localizedLabel(\"Table\", \"Tabelle\") }, { value: \"list\", label: localizedLabel(\"List\", \"Liste\") }, ], }, }"
             },
             {
               "kind": "field",
@@ -684,6 +774,46 @@
             },
             {
               "kind": "field",
+              "name": "hideFilters",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-filters",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideModes",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-modes",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideLayoutSwitch",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-layout-switch",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideInfo",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-info",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "selectedAtomicNumber",
               "privacy": "public",
               "type": {
@@ -697,7 +827,16 @@
               "type": {
                 "text": "PeriodicTableView"
               },
-              "description": "Layout actually rendered: the learner's temporary choice wins over the author default.",
+              "description": "Layout actually rendered.\n\nA learner's temporary choice wins over the authored default. With the\nlayout switch locked there is no way to choose one, so the authored layout\nis the only one the learner sees.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "canAuthor",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the viewer edits the worksheet.\n\nWebWriter marks the authoring view with `contenteditable`. A watched\nattribute change asks for a new render, so the locks follow the switch\nbetween authoring and learning without a reload.",
               "readonly": true
             },
             {
@@ -752,6 +891,38 @@
               "default": "false",
               "description": "Stops the electrons circling in the shell (Bohr) atom model of the data\ncard, for a calmer display.",
               "fieldName": "pauseShellElectrons"
+            },
+            {
+              "name": "hide-filters",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideFilters"
+            },
+            {
+              "name": "hide-modes",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideModes"
+            },
+            {
+              "name": "hide-layout-switch",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideLayoutSwitch"
+            },
+            {
+              "name": "hide-info",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideInfo"
             }
           ],
           "superclass": {
@@ -813,7 +984,7 @@
                 "text": "object"
               },
               "static": true,
-              "default": "{ \"webwriter-chemlab-periodic-table\": ChemLabPeriodicTable, \"chemlab-atomic-figure\": AtomicFigure, \"sl-badge\": SlBadge, \"sl-button\": SlButton, \"sl-details\": SlDetails, \"sl-icon\": SlIcon, \"sl-input\": SlInput, \"sl-popup\": SlPopup, \"sl-spinner\": SlSpinner, \"sl-tag\": SlTag, }"
+              "default": "{ \"webwriter-chemlab-periodic-table\": ChemLabPeriodicTable, \"chemlab-atomic-figure\": AtomicFigure, \"sl-badge\": SlBadge, \"sl-button\": SlButton, \"sl-button-group\": SlButtonGroup, \"sl-details\": SlDetails, \"sl-icon\": SlIcon, \"sl-input\": SlInput, \"sl-popup\": SlPopup, \"sl-spinner\": SlSpinner, \"sl-tag\": SlTag, }"
             },
             {
               "kind": "field",
@@ -822,7 +993,7 @@
                 "text": "object"
               },
               "static": true,
-              "default": "{ pauseShellElectrons: pauseShellElectronsOption, elementSourceId: { type: \"string\" as const, attribute: \"element-source-id\", label: localizedLabel(\"Linked periodic table ID\", \"ID des verknüpften Periodensystems\"), }, labId: { type: \"string\" as const, attribute: \"lab-id\", label: localizedLabel(\"Linked ChemLab ID\", \"ID des verknüpften ChemLab\"), }, }"
+              "default": "{ elementSourceId: { type: \"string\" as const, attribute: \"element-source-id\", label: localizedLabel(\"Linked periodic table ID\", \"ID des verknüpften Periodensystems\"), }, labId: { type: \"string\" as const, attribute: \"lab-id\", label: localizedLabel(\"Linked ChemLab ID\", \"ID des verknüpften ChemLab\"), }, pauseShellElectrons: pauseShellElectronsOption, lockedView: builderViewLockOption, ...INTERFACE_LOCK_OPTIONS, }"
             },
             {
               "kind": "field",
@@ -856,6 +1027,93 @@
               "description": "Stops the electrons circling in the shell (Bohr) atom model, for a calmer\ndisplay.",
               "attribute": "pause-shell-electrons",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "lockedView",
+              "type": {
+                "text": "ViewLock"
+              },
+              "default": "\"free\"",
+              "attribute": "locked-view",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideElementPalette",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-element-palette",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideEditingTools",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-editing-tools",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideCanvasControls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-canvas-controls",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideModelCard",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-model-card",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideSelectionCard",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-selection-card",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hideDocumentActions",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hide-document-actions",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "canAuthor",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "WebWriter's editing state. Locks are authored here and bind elsewhere.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "view",
+              "type": {
+                "text": "BuilderView"
+              },
+              "description": "The view the canvas actually shows. A lock only binds outside authoring,\nso both representations stay editable, and a 3D lock falls back to the\nstructure drawing when WebGL is unavailable."
             },
             {
               "kind": "method",
@@ -950,6 +1208,62 @@
               "default": "false",
               "description": "Stops the electrons circling in the shell (Bohr) atom model, for a calmer\ndisplay.",
               "fieldName": "pauseShellElectrons"
+            },
+            {
+              "name": "locked-view",
+              "type": {
+                "text": "ViewLock"
+              },
+              "default": "\"free\"",
+              "fieldName": "lockedView"
+            },
+            {
+              "name": "hide-element-palette",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideElementPalette"
+            },
+            {
+              "name": "hide-editing-tools",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideEditingTools"
+            },
+            {
+              "name": "hide-canvas-controls",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideCanvasControls"
+            },
+            {
+              "name": "hide-model-card",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideModelCard"
+            },
+            {
+              "name": "hide-selection-card",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideSelectionCard"
+            },
+            {
+              "name": "hide-document-actions",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hideDocumentActions"
             }
           ],
           "superclass": {
