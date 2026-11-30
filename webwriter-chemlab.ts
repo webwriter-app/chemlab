@@ -194,11 +194,17 @@ function validRCSettings(value: unknown): value is RCSettings {
 }
 
 /**
- * chemlab webwriter widget for presenting interactive chemistry experiments
+ * Virtual chemistry lab bench for titrations, mixing and reactions in solution,
+ * galvanic cells and electrolysis, with live pH, voltage and current readings
+ * and diagrams. The author's setup (species, solutions, glassware, electrodes,
+ * meters, wiring) is its data block; without one the bench starts empty.
+ * Learners can always add glassware, devices and catalogue chemicals from the
+ * side panel.
+ *
+ * @data {schemas/lab.schema.json} - The bench setup: species, solutions, and glassware and devices with their positions and wiring.
  *
  * @export
  * @class ChemLab
- * @typedef {ChemLab}
  * @extends {LitElementWw}
  */
 @customElement("webwriter-chemlab")
@@ -259,6 +265,7 @@ export class ChemLab extends LitElementWw {
 	});
 
 
+	/** @internal */
 	itemName(key: string) {
 		return this.message(this.dictionary[key?.toLowerCase()] ?? key ?? "");
 	}
@@ -397,14 +404,23 @@ export class ChemLab extends LitElementWw {
 	})
 	accessor availableComponents: Array<object> = [];
 	/**
-	 * temporary debug toggle: label each vessel thumbnail with its render
-	 * source (smilesdrawer / kekule / text)
+	 * Debug aid: labels each structure thumbnail with the renderer that drew it.
+	 * Leave it off in learning material.
 	 *
 	 * @property {boolean} thumbnailBadges
 	 */
 	@property({ type: Boolean, reflect: true })
 	accessor thumbnailBadges = false;
 
+	/**
+	 * Shows learners the equivalence, neutral and half-equivalence points on
+	 * pH–volume diagrams of a titration; authors always see them. Every vessel
+	 * reports its pH without a probe. Diagrams are not part of the setup: while
+	 * a burette runs, the lab suggests the pH–volume diagram to the learner.
+	 * The points are read from the recorded curve, so the equivalence point
+	 * appears only once its volume has been added: give the burette more
+	 * titrant than the equivalence volume.
+	 */
 	@property({ type: Boolean, reflect: true, attribute: "show-titration-markers" })
 	accessor showTitrationMarkers = false;
 
@@ -442,21 +458,30 @@ export class ChemLab extends LitElementWw {
 	@property({ attribute: false })
 	accessor avComponentsSprites: Array<[PIXI.Container, number]> = [];
 	/**
-	 * controller owning all Chart.js diagrams
+	 * controller recording the measurement history the diagrams plot
 	 *
-	 * @type {DiagramController}
+	 * @internal
+	 * @type {MeasurementRecorder}
 	 */
 	readonly measurements = new MeasurementRecorder(this);
+	/**
+	 * controller owning all Chart.js diagrams
+	 *
+	 * @internal
+	 * @type {DiagramController}
+	 */
 	diagrams = new DiagramController(this);
 	/**
 	 * controller owning the PixiJS ticker system (loop + registered functions)
 	 *
+	 * @internal
 	 * @type {SimulationController}
 	 */
 	simulation = new SimulationController(this);
 	/**
 	 * the one clock per physical circuit that advances its chemistry
 	 *
+	 * @internal
 	 * @type {CircuitSchedule}
 	 */
 	readonly circuits = new CircuitSchedule(
@@ -546,6 +571,10 @@ export class ChemLab extends LitElementWw {
 	private workspaceClassObserver?: MutationObserver;
 	private selectVisibilityObserver?: IntersectionObserver;
 	@state() private accessor teacherTab: "components" | "chemicals" = "components";
+	/**
+	 * `id` of the Molecule Builder on the page that shows this lab's species in
+	 * 3D. Empty: the page's builder, if there is exactly one.
+	 */
 	@property({ type: String, attribute: "molecule-builder-id", reflect: true }) accessor moleculeBuilderId = "";
 	@state() private accessor builderAvailable = false;
 	private observeBuilder?: MutationObserver;
@@ -635,7 +664,9 @@ export class ChemLab extends LitElementWw {
 	})
 	private accessor invComponents: string[] = [];
 	/**
-	 * reflected, if xAPI statements should be sent
+	 * Sends pseudonymous xAPI statements of learner actions to the RWTH Aachen
+	 * learning record store. Written `enablexapi="true"` or `"false"` (an empty
+	 * attribute also means true); nothing is sent while the page is edited.
 	 *
 	 * @private
 	 * @type {boolean}
@@ -660,7 +691,8 @@ export class ChemLab extends LitElementWw {
 	})
 	private accessor enablexAPI: boolean = false;
 	/**
-	 * reflected, the current xAPI key
+	 * Authorization key for the learning record store, sent with each xAPI
+	 * statement when `enablexAPI` is true; leave it empty otherwise.
 	 *
 	 * @private
 	 * @type {string}
@@ -671,6 +703,11 @@ export class ChemLab extends LitElementWw {
 	/** Allocated on first use by the selected vessel's structure thumbnails. */
 	private smilesDrawer100?: InstanceType<typeof SmilesDrawer.SvgDrawer>;
 
+	/**
+	 * Renderer of the structure thumbnails in the vessel card: `1` (default)
+	 * draws them with SmilesDrawer, `0` with Kekule, which falls back to the
+	 * formula text.
+	 */
 	@property({ type: Number, reflect: true })
 	private accessor newSmilesDrawer: number = 1;
 
@@ -1152,16 +1189,19 @@ export class ChemLab extends LitElementWw {
 		this._sendxAPiStatement("started", "chemlab");
 	}
 
+	/** @internal */
 	requestCanvasRender(): void {
 		this.simulation.requestRender();
 	}
 
+	/** @internal */
 	updateZoomLabel(zoom: number): void {
 		const percent = zoom * 100;
 		const text = percent < 1 ? "<1 %" : `${Math.round(percent)} %`;
 		if (this.zoomLevel && this.zoomLevel.textContent !== text) this.zoomLevel.textContent = text;
 	}
 
+	/** @internal */
 	updateGridScale(widthPx: number, widthMm: number): void {
 		if (!this.gridScale || !this.gridScaleValue) return;
 		const lineWidth = `${widthPx.toFixed(2)}px`;
@@ -1238,6 +1278,7 @@ export class ChemLab extends LitElementWw {
 		this.canvas.refreshDeviceDisplay(source);
 	}
 
+	/** @internal */
 	queueSurfaceDisplacement(electrode: chemlib.ElectricComponent): void {
 		if (!chemlib.Simulation.canDisplaceOn(electrode)) {
 			if (this.surfaceElectrodes.delete(electrode) && !this.surfaceElectrodes.size) {
@@ -1329,6 +1370,7 @@ export class ChemLab extends LitElementWw {
 	 * switched on. Called whenever a lead, a bridge, a device or an
 	 * instrument changes, so a clock never outlives the circuit it belongs
 	 * to.
+	 * @internal
 	 */
 	reconcileCircuits(): void {
 		this.circuits.reconcile();
@@ -1496,6 +1538,7 @@ export class ChemLab extends LitElementWw {
 		this.invalidateElectricalReadings(devices);
 	}
 
+	/** @internal */
 	invalidateElectricalReadings(devices: readonly chemlib.ElectricComponent[]): void {
 		for (const device of devices) {
 			this.queueSurfaceDisplacement(device);
@@ -1509,6 +1552,7 @@ export class ChemLab extends LitElementWw {
 		this.measurements.record([], devices);
 	}
 
+	/** @internal */
 	get canAuthor(): boolean {
 		const editable = this.getAttribute("contenteditable");
 		return editable === "" || editable === "true";
@@ -1752,6 +1796,7 @@ export class ChemLab extends LitElementWw {
 	 * @param {number} x - the world x of the click
 	 * @param {number} y - the world y of the click
 	 * @returns {boolean} whether a placement was started
+	 * @internal
 	 */
 	placeSelectedComponent(x: number, y: number): boolean {
 		const variant = componentVariant(this.componentToPlace);
@@ -1831,10 +1876,12 @@ export class ChemLab extends LitElementWw {
 			`${String(component["type"]).toLowerCase()}:${component["id"]}` === sprite.label);
 	}
 
+	/** @internal */
 	saveComponentPosition(sprite: PIXI.Container): void {
 		this.saveComponentPositions([sprite]);
 	}
 
+	/** @internal */
 	saveComponentPositions(sprites: readonly PIXI.Container[]): void {
 		if (!this.canAuthor) return;
 		let changed = false;
@@ -1883,18 +1930,21 @@ export class ChemLab extends LitElementWw {
 		}
 	}
 
+	/** @internal */
 	cancelDoseForNavigation(): void {
 		this.stopDose?.(true);
 		this.paletteDrag?.abort();
 		this.finishDragTransfer();
 	}
 
+	/** @internal */
 	clearChemicalSelection(): void {
 		this.cancelDoseForNavigation();
 		this.selectedChemical = undefined;
 		this.closeAmountMenu();
 	}
 
+	/** @internal */
 	closeAmountMenu(): void {
 		this.amountMenuObserver?.disconnect();
 		this.amountMenu = undefined;
@@ -1924,6 +1974,7 @@ export class ChemLab extends LitElementWw {
 		this.availableComponents = [...this.availableComponents];
 	}
 
+	/** @internal */
 	openChemicalAmountMenu(sprite: PIXI.Container): boolean {
 		const selected = this.selectedChemical;
 		if (!selected) return false;
@@ -1936,6 +1987,7 @@ export class ChemLab extends LitElementWw {
 		return true;
 	}
 
+	/** @internal */
 	trackVesselTransfer(source: chemlib.ChemComponent, anchor: PIXI.Container | undefined, point: PIXI.PointData): void {
 		// Pouring from vessel to vessel belongs to the object card a locked
 		// learner interface takes away; dosing from the palette keeps working.
@@ -1943,6 +1995,7 @@ export class ChemLab extends LitElementWw {
 		this.trackDragTransfer(anchor, point, { vessel: source });
 	}
 
+	/** @internal */
 	get transferTarget(): PIXI.Container | undefined {
 		return this.amountMenu?.anchor ?? this.transferFeedback?.anchor;
 	}
@@ -1952,6 +2005,7 @@ export class ChemLab extends LitElementWw {
 			? this.transferFeedback.anchor : undefined;
 	}
 
+	/** @internal */
 	get draggingPalette(): boolean {
 		return !!this.paletteDrag;
 	}
@@ -2000,6 +2054,7 @@ export class ChemLab extends LitElementWw {
 		});
 	}
 
+	/** @internal */
 	finishDragTransfer(drop = false): void {
 		const drag = this.dragTransfer;
 		if (!drag) return;
@@ -2279,6 +2334,7 @@ export class ChemLab extends LitElementWw {
 		}
 	}
 
+	/** @internal */
 	beginChemicalDose(sprite: PIXI.Container, pointerId: number): boolean {
 		const selected = this.selectedChemical;
 		if (!selected) return false;
@@ -2698,6 +2754,7 @@ export class ChemLab extends LitElementWw {
 		this.removeObjects(group.length ? group : [single]);
 	}
 
+	/** @internal */
 	removeObjects(sprites: readonly PIXI.Container[]): void {
 		const world = this.canvas.world;
 		const targets = sprites.filter((sprite) => sprite.parent === world);
@@ -2779,6 +2836,7 @@ export class ChemLab extends LitElementWw {
 		this.requestUpdate();
 	}
 
+	/** @internal */
 	clearObjectSelection(): void {
 		this.mixtureDraft = undefined;
 		this.canvas.clearGroupSelection();
@@ -3013,6 +3071,7 @@ export class ChemLab extends LitElementWw {
 	 * @param {?number} [terminalTo] - the terminal of `to`, first free by default
 	 * @param {boolean} [authored=true] - whether to record the cable in the worksheet
 	 * @returns {boolean} whether a cable was laid
+	 * @internal
 	 */
 	connectElectrical(
 		from: chemlib.ElectricComponent,
@@ -3079,6 +3138,7 @@ export class ChemLab extends LitElementWw {
 	 * for an end that hangs free, so the position in the list is the end.
 	 *
 	 * @param {chemlib.ElectricComponent} device - the device to write back
+	 * @internal
 	 */
 	syncAuthoredConnections(device: chemlib.ElectricComponent): void {
 		if (!this.canAuthor) return;
@@ -3226,6 +3286,7 @@ export class ChemLab extends LitElementWw {
 	 * @param action - the verb of the statement
 	 * @param context - the name of the object being interacted with
 	 * @param extra - the optional result of the interaction
+	 * @internal
 	 */
 	public reportXApi(action: string, context: string, extra?: object): void {
 		this._sendxAPiStatement(action, context, extra);
@@ -3294,30 +3355,37 @@ export class ChemLab extends LitElementWw {
 		return !this.#hides("hideDiagramSystem") && this.diagrams.hasDiagrams;
 	}
 
+	/** @internal */
 	get isDiagramPanelOpen(): boolean {
 		return this.diagramPanelAvailable && this.diagramPanelOpen;
 	}
 
+	/** @internal */
 	closeDiagramPanel(): void {
 		this.diagramPanelOpen = false;
 	}
 
+	/** @internal */
 	hasDiagramSource(label: string): boolean {
 		return this.canvas.hasComponent(label);
 	}
 
+	/** @internal */
 	highlightDiagramSource(label: string, active: boolean): void {
 		this.canvas.highlightDiagramSource(label, active);
 	}
 
+	/** @internal */
 	clearDiagramSourceHighlight(): void {
 		this.canvas.clearDiagramSourceHighlight();
 	}
 
+	/** @internal */
 	centerDiagramSource(label: string): void {
 		this.canvas.centerComponent(label);
 	}
 
+	/** @internal */
 	refreshDiagramPicker(): void {
 		const version = this.measurements.history.channelVersion;
 		if (version !== this.diagramChannelVersion) {
@@ -3328,6 +3396,7 @@ export class ChemLab extends LitElementWw {
 		}
 	}
 
+	/** @internal */
 	collectDiagramSuggestions(): void {
 		if (this.simulation.hasRunningExperiments &&
 			this.suggestionQueue.collect(this.diagramSuggestions(this.measurements.history.channels))) this.requestUpdate();
@@ -4312,6 +4381,13 @@ export class ChemLab extends LitElementWw {
 			"die Struktur ließ sich nicht auswerten");
 	}
 
+	/**
+	 * Receives a structure that a Molecule Builder on the same page sends to
+	 * this lab and opens it for review as a new chemical.
+	 *
+	 * @param {Structure} snapshot - the builder structure, as in the builder's data block
+	 * @returns {boolean} whether the structure was valid and non-empty
+	 */
 	reviewBuilderStructure(snapshot: Structure): boolean {
 		const structure = readStructure(snapshot);
 		if (!structure || !(structure.kind === "crystal" ? structure.sites.length : structure.atoms.length)) return false;
@@ -4856,15 +4932,18 @@ export class ChemLab extends LitElementWw {
 		`;
 	}
 
+	/** @internal */
 	get selectedObjectSprite(): PIXI.Container | undefined {
 		return this.curr_obj ? this.canvas.world.children[this.curr_stage_index] : undefined;
 	}
 
+	/** @internal */
 	positionSelectionSummary(bounds: PIXI.Bounds | undefined, canvasWidth: number, canvasHeight: number, groupSelected: boolean): void {
 		const summary = groupSelected ? this.groupSummary : this.objectSummary;
 		this.positionCanvasPanel(summary, bounds, canvasWidth, canvasHeight);
 	}
 
+	/** @internal */
 	positionAmountMenu(): void {
 		const route = this.amountMenu ?? this.transferFeedback;
 		if (!route || !this.app) return;

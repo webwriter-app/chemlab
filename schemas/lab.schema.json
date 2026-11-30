@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/chemlab@2/schemas/lab.schema.json",
+  "title": "Chemistry lab setup",
+  "description": "The data block of <webwriter-chemlab>: species, the solutions made of them, and the glassware and devices on the bench. Every key is optional; without them the bench starts empty. The lab rewrites the block as authors edit; leave out the keys it writes.",
+  "type": "object",
+  "properties": {
+    "layoutScale": {
+      "description": "Write 1. Without it, a setup counts as older and every pos is multiplied by 1.5.",
+      "const": 1
+    },
+    "availableMolecules": {
+      "description": "The species the solutions are made of. List only starting chemicals: the lab derives ions and products and recognises a species by its structure, so give the real connectivity.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/molecule"
+      }
+    },
+    "availableMixtures": {
+      "description": "Named solutions that glassware holds.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "content"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name shown to learners, in the document's language; glassware `content` refers to it.",
+            "type": "string"
+          },
+          "content": {
+            "description": "\"formula:mol per litre\" per species, water included, e.g. [\"OH2:55.509\",\"Cu2+:0.1\",\"SO42-:0.1\"].",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[^:]+:[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?$"
+            }
+          }
+        }
+      }
+    },
+    "availableComponents": {
+      "description": "Glassware and devices on the bench.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "invComponents": {
+      "description": "Palette entries hidden from learners: types or variant ids, e.g. [\"source\", \"beaker:1000ml\"].",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "chemicalPermissions": {
+      "description": "Set in the editor: limits on the learners' catalogue by catalogue name (German) or saved key. Unlisted chemicals are offered at their initial concentration.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "blocked": {
+            "description": "Hides the chemical.",
+            "const": true
+          },
+          "concentrations": {
+            "description": "Concentrations offered, in mol/L.",
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "builderReferences": {
+      "description": "Written by the lab: up to 30 compounds from the Molecule Builder, each {key, structure, facts, stockConcentration, phase}.",
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "savedVesselMixtures": {
+      "description": "Written by the lab: vessel contents saved to the chemical panel, each {key, name, recipe}.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "recipe"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "molecule": {
+      "description": "A molecule or ion. Weak acids and bases (acetic acid, ammonia) have covalent bonds only.",
+      "type": "object",
+      "required": [
+        "formula",
+        "atoms"
+      ],
+      "properties": {
+        "formula": {
+          "description": "Unique key that mixtures use, e.g. \"OH2\".",
+          "type": "string"
+        },
+        "name": {
+          "description": "Display name.",
+          "type": "string"
+        },
+        "atoms": {
+          "description": "Every atom, hydrogens included, as lowercase English element names (\"sulfur\", \"aluminium\").",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          }
+        },
+        "bonds": {
+          "description": "\"i-j:type:order\": 0-based atom indices; type covalent, ionic, or acidbase for the bond that splits completely in water, found only in strong acids and bases (H–Cl, Na–O in NaOH); the O–H of a weak acid is covalent, and the lab derives its partial dissociation from its pKa data. Order 1–3.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d+-\\d+:(covalent|ionic|acidbase):[1-3]$"
+          }
+        },
+        "charges": {
+          "description": "Charge per atom, e.g. [2] for Cu2+.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "aqueousAcidBase": {
+          "description": "pKa data the lab's table lacks; ignored unless valid. The table covers HCl, HNO3, H2SO4, H3PO4, H2CO3, H2S, HF, boric, formic, acetic, propanoic, lactic, oxalic, malonic, tartaric, citric, cyanoacetic and benzoic acid, glycine, ammonia, NaOH, KOH and common metal ions.",
+          "type": "object",
+          "required": [
+            "pKa",
+            "step"
+          ],
+          "properties": {
+            "pKa": {
+              "description": "Successive pKa values, ascending.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "number",
+                "minimum": -20,
+                "maximum": 35
+              }
+            },
+            "step": {
+              "description": "Protons lost from the fully protonated form.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "component": {
+      "description": "One piece of equipment. Keys for other types are ignored.",
+      "type": "object",
+      "required": [
+        "type",
+        "pos"
+      ],
+      "properties": {
+        "type": {
+          "description": "Bridge is a salt bridge, Source a power supply.",
+          "type": "string",
+          "pattern": "^([Bb]eaker|[Ff]lask|[Tt]esttube|[Bb]urette|[Ee]lectrode|[Bb]ridge|[Gg]as[Cc]ollector|[Ll]abel|[Vv]oltmeter|[Aa]mmeter|[Mm]ultimeter|[Ss]ource|[Cc]able)$"
+        },
+        "variantId": {
+          "description": "Size or material for the type. An electrode variant is its metal, so the metal needs no species; she and calomel are reference electrodes.",
+          "type": "string",
+          "pattern": "^(beaker:(50|100|250|400|600|1000)ml|flask:(50|125|250|500|1000)ml|burette:(10|25|50)ml|testtube:(5|10|15|20)ml|electrode:(carbon|platinum|gold|silver|copper|lead|tin|iron|nickel|cobalt|chromium|zinc|aluminum|magnesium|antimony|she|calomel)|source:(compact|large)|(voltmeter|ammeter|multimeter|bridge|gascollector|label):standard|cable:(banana|crocodile|mixed))$"
+        },
+        "pos": {
+          "description": "Centre [x, y] in mm, y pointing down.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "content": {
+          "description": "Glassware: `name` of its mixture; empty for none.",
+          "type": "string"
+        },
+        "vol": {
+          "description": "Glassware: litres of the mixture (0.02 = 20 mL), at most the capacity. Write it with every `content`; 0 or null leaves the glassware empty.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "capacityMl": {
+          "description": "Glassware: capacity in mL, if not the variant's.",
+          "type": "number"
+        },
+        "stepVolumeMl": {
+          "description": "Burette: mL per drop step (default 0.1).",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "doses": {
+          "description": "Written by the lab: catalogue chemicals poured in, as {recipe, volumeMl}.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "recipe",
+              "volumeMl"
+            ]
+          }
+        },
+        "connections": {
+          "description": "Indices of the devices it is wired to; one side of a wire is enough. Each wire takes the first free terminal of its devices, in the order the entries name the wires (lowest entry first), so list the wires on the meter or source alone to make its list its terminal order. A meter's first terminal is its + post, so readings are signed (Daniell cell, copper first: +1.1 V); for a source see polarity. A Cable lists the device at each end, null if free.",
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "voltage": {
+          "description": "Source: voltage in V.",
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "current": {
+          "description": "Source: current limit in A (0 = none); in current mode, the current it forces.",
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "polarity": {
+          "description": "Source: 1 or -1 puts the electrode on its first terminal on the plus or minus pole; else the lab chooses.",
+          "enum": [
+            1,
+            -1,
+            0
+          ]
+        },
+        "sourceMode": {
+          "description": "Source: current makes it force `current` up to `complianceVoltage`.",
+          "enum": [
+            "voltage",
+            "current"
+          ]
+        },
+        "complianceVoltage": {
+          "description": "Source in current mode: highest voltage in V (default 30).",
+          "type": "number"
+        },
+        "meterMode": {
+          "description": "Multimeter: what it reads.",
+          "enum": [
+            "voltage",
+            "current"
+          ]
+        },
+        "rcSettings": {
+          "description": "Meters: charging transient of a circuit without ion path; null turns it off.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "capacitance",
+            "seriesResistance"
+          ],
+          "properties": {
+            "capacitance": {
+              "description": "In F.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "seriesResistance": {
+              "description": "In Ω.",
+              "type": "number",
+              "minimum": 0
+            },
+            "cutoff": {
+              "description": "End current in A.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "labelText": {
+          "description": "Label: its text.",
+          "type": "string"
+        },
+        "area": {
+          "description": "Electrode: wetted area in cm²; default from the liquid level.",
+          "type": "number"
+        },
+        "reference": {
+          "description": "Electrode: fixed potential in V vs. SHE.",
+          "type": "number"
+        },
+        "material": {
+          "description": "Older electrodes: a `formula`, used without variantId.",
+          "type": "string",
+          "deprecated": true
+        },
+        "ends": {
+          "description": "Cable: plug at each end.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "banana",
+              "crocodile"
+            ]
+          }
+        },
+        "offsets": {
+          "description": "Cable: each end's [x, y] from pos, in mm.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "id": {
+          "description": "Assigned on load; ignored.",
+          "type": "number"
+        }
+      }
+    }
+  }
+}

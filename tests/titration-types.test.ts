@@ -8,8 +8,8 @@ import { loadMoleculeDefinition } from "../data/moleculeDefinition";
 import { titrationPoints } from "../data/titrationPoints";
 
 type Vessel = { content: string; vol: number; capacityMl: number };
-const html = readFileSync("snippets/Beispiel-Titrationstypen.html", "utf8");
-const { availableComponents, availableMixtures, availableMolecules } = JSON.parse(html.match(/<script[^>]*>(.*?)<\/script>/s)[1]) as {
+// The full set of acid–base cases; the snippet ships the first four titrations.
+const { availableComponents, availableMixtures, availableMolecules } = JSON.parse(readFileSync("tests/fixtures/titration-types.json", "utf8")) as {
 	availableComponents: Vessel[];
 	availableMixtures: { name: string; content: string[] }[];
 	availableMolecules: MoleculeDefinition[];
@@ -169,4 +169,21 @@ test("the acid/base examples load the intended complexes and precipitates", () =
 	const solids = (name: string) => mixture(name)._activeMolecules.map(({ solidSaltFormula }) => solidSaltFormula).filter(Boolean);
 	assert.deepEqual(solids("Calciumoxalat"), ["CaC2O4"]);
 	assert.deepEqual(new Set(solids("Carbonat + Phosphat")), new Set(["Ca3(PO4)2", "CaCO3"]));
+});
+
+test("the snippet ships the first four titrations of these cases", () => {
+	const html = readFileSync("snippets/Beispiel-Titrationstypen.html", "utf8");
+	const snippet = JSON.parse(html.match(/<script[^>]*>(.*?)<\/script>/s)[1]) as {
+		availableComponents: (Vessel & { type: string; variantId?: string })[];
+		availableMixtures: { name: string; content: string[] }[];
+		availableMolecules: MoleculeDefinition[];
+	};
+	const vessels = snippet.availableComponents.filter(({ type }) => type !== "Label");
+	assert.equal(vessels.length, 8);
+	vessels.forEach(({ content, vol, variantId }, index) => {
+		const reference = availableComponents[index] as Vessel & { variantId?: string };
+		assert.deepEqual({ content, vol, variantId }, { content: reference.content, vol: reference.vol, variantId: reference.variantId });
+	});
+	for (const mixture of snippet.availableMixtures) assert.deepEqual(mixture, availableMixtures.find(({ name }) => name === mixture.name));
+	for (const molecule of snippet.availableMolecules) assert.deepEqual(molecule, availableMolecules.find(({ formula }) => formula === molecule.formula));
 });

@@ -170,9 +170,11 @@ export const componentVariants = {
 			["silver", "Silber"], ["copper", "Kupfer"], ["lead", "Blei"],
 			["tin", "Zinn"], ["iron", "Eisen"], ["nickel", "Nickel"],
 			["cobalt", "Cobalt"], ["chromium", "Chrom"], ["zinc", "Zink"],
-			["aluminum", "Aluminium"], ["magnesium", "Magnesium"], ["antimony", "Antimon"],
-		].map(([element, name]): ComponentVariant => ({
-			id: `electrode:${element}`, type: "electrode", size: "", material: { element, name },
+			// Saved layouts name the strip `electrode:aluminum`, while the
+			// element data spells the key "aluminium".
+			["aluminum", "Aluminium", "aluminium"], ["magnesium", "Magnesium"], ["antimony", "Antimon"],
+		].map(([key, name, element = key]): ComponentVariant => ({
+			id: `electrode:${key}`, type: "electrode", size: "", material: { element, name },
 		})),
 		// Standard hydrogen electrode: platinised platinum under 1 bar H2 in
 		// 1 mol/L H+, which defines the zero of the potential scale.

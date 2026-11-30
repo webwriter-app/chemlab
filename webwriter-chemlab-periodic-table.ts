@@ -374,9 +374,14 @@ function seriesLabel(key: string, language: Language) {
 }
 
 /**
- * Localized periodic table with a live element selection.
+ * Interactive periodic table: learners select an element to see its data card
+ * (properties, electron configuration, atom model), search, filter by family,
+ * and colour the table by trends such as state of matter, radius,
+ * electronegativity or ionization energy. It needs no children. A Molecule
+ * Builder on the same page can take its selection (`element-source-id`).
  *
- * @fires chemlab:element-selection - After a user action that changed the selection.
+ * @fires chemlab:element-selection - After a user action that changed the selection. `detail`: `{version: 1, atomicNumber: number | null, sourceId?: string}` (`sourceId` is the table's `id`).
+ * @fires chemlab:element-drag - Picker mode inside the Molecule Builder only: a press on an element that may start dragging it onto the builder canvas.
  */
 export class ChemLabPeriodicTable extends LitElementWw {
 	/**
@@ -457,15 +462,27 @@ export class ChemLabPeriodicTable extends LitElementWw {
 		selectedAtomicNumber: { attribute: false },
 	};
 
-	/** Authored default element, `null` for no initial selection. */
+	/**
+	 * Atomic number (1–118) of the element selected when the page opens, e.g.
+	 * `8` for oxygen. Without it, or with another value, none is selected.
+	 */
 	@property({ type: Number, reflect: true, attribute: "initial-element", converter: atomicNumberConverter })
 	accessor initialElement: number | null = null;
 
-	/** Authored layout choice; invalid markup falls back to `auto`. */
+	/**
+	 * Layout: `auto` shows the grid and switches to a list below 680 px width,
+	 * `table` always the grid, `list` always the list. Learners can switch it;
+	 * other values mean `auto`.
+	 */
 	@property({ type: String, reflect: true, converter: viewConverter })
-	accessor view: PeriodicTableView = "auto";
+	accessor view: "auto" | "table" | "list" = "auto";
 
-	/** Whether the rows act as an atom palette inside the Molecule Builder. */
+	/**
+	 * Whether the rows act as an atom palette inside the Molecule Builder, which
+	 * sets it on its own table. Not for authored content.
+	 *
+	 * @internal
+	 */
 	@property({ type: Boolean, reflect: true, attribute: "picker-mode" })
 	accessor pickerMode = false;
 
@@ -476,10 +493,16 @@ export class ChemLabPeriodicTable extends LitElementWw {
 	 * in the canvas instead of beside the palette and never covers a card. The
 	 * rect is read on every reposition, which keeps the panel in place while the
 	 * page scrolls. Without an anchor the picker shows no panel.
+	 *
+	 * @internal
 	 */
 	@property({ attribute: false })
 	accessor infoAnchor: PickerInfoAnchor | null = null;
 
+	/**
+	 * Stops the electrons circling in the shell (Bohr) atom model of the data
+	 * card, for a calmer display.
+	 */
 	@property({ type: Boolean, attribute: "pause-shell-electrons", reflect: true })
 	accessor pauseShellElectrons = false;
 
@@ -1051,6 +1074,8 @@ export class ChemLabPeriodicTable extends LitElementWw {
 	 * cannot watch the boxes that bound it. The builder observes them and calls
 	 * this after they change: the render updates the height limit and the
 	 * reposition moves the panel.
+	 *
+	 * @internal
 	 */
 	refreshInfoAnchor() {
 		this.requestUpdate();

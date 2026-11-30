@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { ElementData } from "../chemlib/ElementData";
 import {
 	componentGraphic,
 	componentVariants,
@@ -31,6 +32,20 @@ test("every palette variant asks for the graphic its view draws", () => {
 		const expected = variant.type === "cable" ? [] : [componentGraphic(variant.type, variant.id).url];
 		assert.deepEqual(layoutTextureUrls([entry]), expected, variant.id);
 	}
+});
+
+test("every electrode material names an element the simulation knows", () => {
+	// The material of a palette strip is built from the element data, so an
+	// element key the data does not have breaks placing or picking the strip.
+	for (const { id, material } of componentVariants.electrode) {
+		if (!material) continue;
+		const data = ElementData.getData(material.element) as { symbol?: string } | undefined;
+		assert.ok(data?.symbol, id);
+	}
+	// Saved layouts keep the id they were written with.
+	const aluminium = componentVariants.electrode.find((variant) => variant.id === "electrode:aluminum");
+	assert.equal(aluminium?.material?.element, "aluminium");
+	assert.equal(savedComponentVariant("Electrode", "electrode:aluminum"), aluminium);
 });
 
 test("devices of one family share their texture", () => {
@@ -89,23 +104,20 @@ test("a cable carries no texture", () => {
 
 test("the electrochemistry template asks only for what it shows", () => {
 	const urls = layoutTextureUrls(templateDevices("Beispiel-Elektrochemie.html"));
-	// Every family the fifteen setups use, plus the artwork of the one reference
-	// electrode that brings its own drawing. A metal strip shares the electrode
-	// artwork, so the copper and zinc cells do not add a texture of their own.
+	// Every family the three setups use. A metal strip shares the electrode
+	// artwork, so the copper, zinc and platinum strips do not add a texture of
+	// their own.
 	assert.deepEqual(urls, [
 		componentGraphic("beaker").url,
 		componentGraphic("electrode").url,
 		componentGraphic("bridge").url,
 		componentGraphic("label").url,
 		componentGraphic("voltmeter").url,
-		componentGraphic("ammeter").url,
 		componentGraphic("source").url,
-		componentGraphic("gascollector").url,
-		componentGraphic("multimeter").url,
-		componentGraphic("electrode", "electrode:calomel").url,
 	]);
 	// The catalogue would also carry these, and the full load used to fetch them.
-	for (const unused of ["flask", "burette", "testtube", "cable", "electrode:she"]) {
+	for (const unused of ["flask", "burette", "testtube", "cable", "ammeter", "multimeter", "gascollector",
+		"electrode:she", "electrode:calomel"]) {
 		assert.ok(!urls.includes(componentGraphic(unused.split(":")[0], unused).url), unused);
 	}
 });
