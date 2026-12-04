@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/chemlab",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Build molecules, explore the periodic table, and simulate chemistry experiments.",
   "keywords": [
     "webwriter-widget",
