@@ -1105,12 +1105,12 @@
     "./snippets/Beispiel-Periodensystem": {
       "label": {
         "_": "Example: periodic table",
-        "en": "Periodic Table",
-        "en-US": "Periodic Table",
-        "en-GB": "Periodic Table",
-        "en-CA": "Periodic Table",
-        "en-AU": "Periodic Table",
-        "en-IN": "Periodic Table",
+        "en": "Example: periodic table",
+        "en-US": "Example: periodic table",
+        "en-GB": "Example: periodic table",
+        "en-CA": "Example: periodic table",
+        "en-AU": "Example: periodic table",
+        "en-IN": "Example: periodic table",
         "ar": "الجدول الدوري",
         "bg": "Периодична таблица",
         "zh": "元素周期表",
