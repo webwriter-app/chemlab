@@ -27,6 +27,7 @@ export const builderStyles = css`
 		--outline: var(--sl-color-neutral-300, #d4d4d8);
 		--line: var(--sl-color-neutral-200, #e4e4e7);
 		--control: #f9f9f9;
+		--control: light-dark(#f9f9f9, var(--sl-color-neutral-100, #27272a));
 		--blue: var(--sl-color-primary-600, #0284c7);
 		--shadow: 0 1px 3px rgb(0 0 0 / 14%);
 		--panel-shadow: 0 2px 8px rgb(0 0 0 / 9%);

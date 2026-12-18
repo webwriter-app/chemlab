@@ -18,7 +18,7 @@ export const PALETTE_TABS: readonly PaletteTab[] = ["components", "chemicals"];
  */
 export const INTERFACE_LOCK_OPTIONS = {
 	hideComponentPalette: {
-		type: "boolean" as const, group: "interface", attribute: "hide-component-palette",
+		type: "checkbox" as const, attribute: "hide-component-palette",
 		label: { _: "Hide component palette for learners", "de-DE": "Gerätepalette für Lernende ausblenden" },
 		description: {
 			_: "Hides the components tab of the palette. The chemicals tab stays open, unless it is hidden as well.",
@@ -26,7 +26,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideChemicalPalette: {
-		type: "boolean" as const, group: "interface", attribute: "hide-chemical-palette",
+		type: "checkbox" as const, attribute: "hide-chemical-palette",
 		label: { _: "Hide chemical palette for learners", "de-DE": "Chemikalienpalette für Lernende ausblenden" },
 		description: {
 			_: "Hides the chemicals tab of the palette. Hiding both palette tabs removes the palette and its handle, and nothing can be dosed any more.",
@@ -34,7 +34,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideObjectActions: {
-		type: "boolean" as const, group: "interface", attribute: "hide-object-actions",
+		type: "checkbox" as const, attribute: "hide-object-actions",
 		label: { _: "Hide object actions for learners", "de-DE": "Objektaktionen für Lernende ausblenden" },
 		description: {
 			_: "Hides the object card with contents, pouring, emptying, saving and the device settings. Pouring from vessel to vessel is refused as well.",
@@ -42,7 +42,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideDiagramSystem: {
-		type: "boolean" as const, group: "interface", attribute: "hide-diagram-system",
+		type: "checkbox" as const, attribute: "hide-diagram-system",
 		label: { _: "Hide diagram system for learners", "de-DE": "Diagrammsystem für Lernende ausblenden" },
 		description: {
 			_: "Hides the diagram drawer and its handle. Measurements keep being recorded in the background.",

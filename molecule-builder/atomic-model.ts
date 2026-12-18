@@ -12,7 +12,7 @@ export const initialAtomChoices = (model: AtomicModel = "bohr"): AtomChoices => 
 type Translate = (en: string, de: string, values?: Record<string, string | number>) => string;
 
 export const pauseShellElectronsOption = {
-	type: "boolean" as const, attribute: "pause-shell-electrons",
+	type: "checkbox" as const, attribute: "pause-shell-electrons",
 	label: localizedLabel("Pause electron motion in the shell model", "Elektronenbewegung im Schalenmodell anhalten"),
 };
 

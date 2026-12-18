@@ -131,8 +131,7 @@ test("the ribbon disappears only when all three of its groups are locked", () =>
 test("every interface switch carries its own boolean option and attribute", () => {
 	for (const region of regions) {
 		const option = INTERFACE_LOCK_OPTIONS[region];
-		assert.equal(option.type, "boolean", region);
-		assert.equal(option.group, "interface", region);
+		assert.equal(option.type, "checkbox", region);
 		assert.equal(option.attribute, ATTRIBUTES[region], region);
 		assert.ok(option.label._, region);
 		assert.ok(option.label["de-DE"], region);
@@ -142,8 +141,8 @@ test("every interface switch carries its own boolean option and attribute", () =
 });
 
 test("the table publishes the options and reads the stored filters", () => {
-	assert.match(source, /\.\.\.INTERFACE_LOCK_OPTIONS/);
-	assert.match(source, /interface: \{ label: localizedLabel\("Learner interface", "Oberfläche für Lernende"\)/);
+	assert.match(source, /interface: \{[\s\S]*?controls: \{\s*\.\.\.INTERFACE_LOCK_OPTIONS/);
+	assert.match(source, /interface: \{\s*label: localizedLabel\("Learner interface", "Oberfläche für Lernende"\)/);
 	assert.match(source, /get canAuthor\(\): boolean/);
 	assert.match(source, /attributeFilter: \["class", "contenteditable"\]/);
 	assert.match(source, /if \(!this\.canAuthor \|\| !this\.isConnected\) return;/);

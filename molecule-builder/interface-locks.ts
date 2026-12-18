@@ -33,7 +33,7 @@ export const builderViewLockOption = {
  */
 export const INTERFACE_LOCK_OPTIONS = {
 	hideElementPalette: {
-		type: "boolean" as const, attribute: "hide-element-palette",
+		type: "checkbox" as const, attribute: "hide-element-palette",
 		label: { _: "Hide element palette for learners", "de-DE": "Elementpalette für Lernende ausblenden" },
 		description: {
 			_: "Hides the element list at the left edge.",
@@ -41,7 +41,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideEditingTools: {
-		type: "boolean" as const, attribute: "hide-editing-tools",
+		type: "checkbox" as const, attribute: "hide-editing-tools",
 		label: { _: "Hide editing tools for learners", "de-DE": "Bearbeitungswerkzeuge für Lernende ausblenden" },
 		description: {
 			_: "Hides the new-structure and editing toolbar below the title.",
@@ -49,7 +49,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideCanvasControls: {
-		type: "boolean" as const, attribute: "hide-canvas-controls",
+		type: "checkbox" as const, attribute: "hide-canvas-controls",
 		label: { _: "Hide canvas controls for learners", "de-DE": "Zeichenflächen-Steuerung für Lernende ausblenden" },
 		description: {
 			_: "Hides the 3D/2D, zoom, fit and fullscreen buttons at the canvas edge.",
@@ -57,7 +57,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideModelCard: {
-		type: "boolean" as const, attribute: "hide-model-card",
+		type: "checkbox" as const, attribute: "hide-model-card",
 		label: { _: "Hide model card for learners", "de-DE": "Modellkarte für Lernende ausblenden" },
 		description: {
 			_: "Hides the formula and display card at the top left.",
@@ -65,7 +65,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideSelectionCard: {
-		type: "boolean" as const, attribute: "hide-selection-card",
+		type: "checkbox" as const, attribute: "hide-selection-card",
 		label: { _: "Hide selection card for learners", "de-DE": "Auswahlkarte für Lernende ausblenden" },
 		description: {
 			_: "Hides the selected atom's info card at the bottom left.",
@@ -73,7 +73,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideDocumentActions: {
-		type: "boolean" as const, attribute: "hide-document-actions",
+		type: "checkbox" as const, attribute: "hide-document-actions",
 		label: { _: "Hide catalog, file and send for learners", "de-DE": "Katalog, Datei und Senden für Lernende ausblenden" },
 		description: {
 			_: "Hides catalog, file and send. Preview actions stay available.",

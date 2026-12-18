@@ -1076,6 +1076,7 @@ export const style = css`
 		--lab-panel-shadow: 0 2px 8px rgb(0 0 0 / 9%);
 		--lab-card-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 2px 5px rgb(0 0 0 / 13%);
 		--canvas-control-surface: #f9f9f9;
+		--canvas-control-surface: light-dark(#f9f9f9, var(--sl-color-neutral-100, #27272a));
 		--canvas-control-shadow: 0 1px 3px rgb(0 0 0 / 14%);
 		position: relative;
 		box-sizing: border-box;

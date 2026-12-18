@@ -21,7 +21,7 @@
  */
 export const INTERFACE_LOCK_OPTIONS = {
 	hideFilters: {
-		type: "boolean" as const, group: "interface", attribute: "hide-filters",
+		type: "checkbox" as const, attribute: "hide-filters",
 		label: { _: "Hide search and family filter for learners", "de-DE": "Suche und Stoffklassenfilter für Lernende ausblenden" },
 		description: {
 			_: "Hides the filter panel with its search field and family carousel. The filters you set stay active in the table.",
@@ -29,7 +29,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideModes: {
-		type: "boolean" as const, group: "interface", attribute: "hide-modes",
+		type: "checkbox" as const, attribute: "hide-modes",
 		label: { _: "Hide property modes for learners", "de-DE": "Eigenschaftsmodi für Lernende ausblenden" },
 		description: {
 			_: "Hides the mode panel with its carousel and slider. A mode you set keeps colouring and narrowing the table.",
@@ -37,7 +37,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideLayoutSwitch: {
-		type: "boolean" as const, group: "interface", attribute: "hide-layout-switch",
+		type: "checkbox" as const, attribute: "hide-layout-switch",
 		label: { _: "Hide table/list switch for learners", "de-DE": "Tabellen-/Listen-Umschalter für Lernende ausblenden" },
 		description: {
 			_: "Hides the layout switch. Learners see the layout you chose under Darstellung.",
@@ -45,7 +45,7 @@ export const INTERFACE_LOCK_OPTIONS = {
 		},
 	},
 	hideInfo: {
-		type: "boolean" as const, group: "interface", attribute: "hide-info",
+		type: "checkbox" as const, attribute: "hide-info",
 		label: { _: "Hide source info for learners", "de-DE": "Quellenangaben für Lernende ausblenden" },
 		description: {
 			_: "Hides the info button in the corner and its dialog with the sources and model notes.",

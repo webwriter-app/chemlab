@@ -74,6 +74,8 @@ export const periodicTableStyles = css`
 		--pt-heading-badge: var(--sl-color-neutral-200, #e2e2e6);
 		--pt-heading-ink: var(--sl-color-neutral-700, #3f3f46);
 
+		/* Family and state swatches stay pastel in every document theme. */
+		--pt-swatch-ink: #27272a;
 		--pt-alkali-metal: #f2a3a3;
 		--pt-alkaline-earth-metal: #f7c99a;
 		--pt-transition-metal: #f0dd93;
@@ -667,9 +669,9 @@ export const periodicTableStyles = css`
 		min-height: var(--pt-cell-height);
 		border: 1px dashed color-mix(in srgb, var(--pt-ink) 25%, transparent);
 		border-radius: var(--pt-radius);
-		background: var(--pt-cell-fill, var(--pt-inset));
+		background: var(--pt-cell-fill, #f7f7f8);
 		font-size: 0.6rem;
-		color: var(--pt-ink-soft);
+		color: var(--pt-swatch-ink);
 	}
 
 	/* The families are a Shoelace carousel in the ribbon: one row that scrolls
@@ -933,8 +935,9 @@ export const periodicTableStyles = css`
 		width: 1.9rem;
 		height: 1.9rem;
 		border-radius: var(--pt-radius);
-		background: var(--pt-cell-fill, var(--pt-inset));
+		background: var(--pt-cell-fill, #f7f7f8);
 		font-weight: 600;
+		color: var(--pt-swatch-ink);
 	}
 
 	.list-name {
@@ -1173,10 +1176,11 @@ export const periodicTableStyles = css`
 		height: 1.6rem;
 		border: 1px solid color-mix(in srgb, var(--pt-ink) 12%, transparent);
 		border-radius: var(--pt-radius);
-		background: var(--pt-cell-fill, var(--pt-surface));
+		background: var(--pt-cell-fill, #f7f7f8);
 		font-size: 0.85rem;
 		font-weight: 700;
 		line-height: 1;
+		color: var(--pt-swatch-ink);
 	}
 
 	.details-title {
@@ -1203,10 +1207,10 @@ export const periodicTableStyles = css`
 		height: auto;
 		padding: 1px 0.35rem;
 		border-color: color-mix(in srgb, var(--pt-cell-fill, var(--pt-border)) 55%, var(--pt-border));
-		background: color-mix(in srgb, var(--pt-cell-fill, var(--pt-inset)) 45%, var(--pt-surface));
-		color: var(--pt-ink);
+		background: color-mix(in srgb, var(--pt-cell-fill, #f7f7f8) 45%, white);
 		font-size: 0.6rem;
 		line-height: 1.2;
+		color: var(--pt-swatch-ink);
 	}
 
 	/* The body holds the key rows and, once the card is open, the sections below
@@ -1359,6 +1363,8 @@ export const periodicTableStyles = css`
 	   and the keyboard, and the focus ring of the platform stays for the tab key. */
 	.details-swap {
 		appearance: none;
+		min-inline-size: 24px;
+		min-block-size: 24px;
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -1377,9 +1383,9 @@ export const periodicTableStyles = css`
 		height: auto;
 		padding: 0 0.3rem;
 		border-color: color-mix(in srgb, var(--pt-ink) 18%, transparent);
-		color: var(--pt-ink);
 		font-size: 0.6rem;
 		line-height: 1.35;
+		color: var(--pt-swatch-ink);
 	}
 
 	.state-tag.state-solid::part(base) {
@@ -1702,17 +1708,6 @@ export const periodicTableStyles = css`
 			-webkit-print-color-adjust: exact;
 			print-color-adjust: exact;
 		}
-	}
-
-	:host(.ww-beforeprint) .ribbon,
-	:host(.ww-beforeprint) .ribbon-panel,
-	:host(.ww-beforeprint) .info-button,
-	:host(.ww-beforeprint) .table-pane {
-		display: none !important;
-	}
-
-	:host(.ww-beforeprint) .print-overview {
-		display: block;
 	}
 
 	@media (forced-colors: active) {

@@ -75,6 +75,9 @@ assert.ok(thresholdRem * 16 > 38, "the name must not show in a shrunken cell");
 
 // The print overview is its own sheet on paper width and keeps a proportional
 // grid; the rule above must not have been copied there by accident.
+const printMedia = cssText.slice(cssText.indexOf("@media print"), cssText.indexOf("@media (forced-colors: active)"));
+assert.match(printMedia, /\.table-pane\s*\{\s*display: none !important;/u);
+assert.match(printMedia, /\.print-overview\s*\{\s*display: block;/u);
 const printGrid = /\.print-grid\s*\{([^}]*)\}/u.exec(cssText);
 assert.ok(printGrid, "missing print grid");
 assert.match(printGrid[1]!, /repeat\(18, minmax\(0, 1fr\)\)/u);
