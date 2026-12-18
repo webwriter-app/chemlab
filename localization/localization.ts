@@ -79,12 +79,17 @@ export function localize(host: ReactiveControllerHost & HTMLElement, onChange: (
 }
 
 type Label = { _: string; en?: string; "de-DE"?: string };
-type Item = { label: Label; options?: readonly Item[] };
+type Item = { label: Label; options?: readonly Item[]; controls?: Record<string, Item> };
 
 export function drawerLabels<T extends Record<string, Item>>(declarations: T, language: string): T {
     const localizeItem = (item: Item): Item => {
         const label = translate(item.label["de-DE"] ?? item.label._, language);
-        return { ...item, label: { _: label }, ...(item.options && { options: item.options.map(localizeItem) }) };
+        return {
+            ...item,
+            label: { _: label },
+            ...(item.options && { options: item.options.map(localizeItem) }),
+            ...(item.controls && { controls: drawerLabels(item.controls, language) }),
+        };
     };
     return Object.fromEntries(Object.entries(declarations).map(([key, item]) => [key, localizeItem(item)])) as T;
 }

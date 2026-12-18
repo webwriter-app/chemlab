@@ -18,29 +18,8 @@
             },
             {
               "kind": "field",
-              "name": "optionGroups",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ appearance: { label: { _: \"Appearance\", \"de-DE\": \"Darstellung\" }, collapsible: true, advanced: false }, interface: { label: { _: \"Learner interface\", \"de-DE\": \"Oberfläche für Lernende\" }, collapsible: true, advanced: false }, analytics: { label: { _: \"xAPI\", \"de-DE\": \"xAPI\" }, collapsible: true, advanced: true }, }"
-            },
-            {
-              "kind": "field",
               "name": "options",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ moleculeBuilderId: { type: \"string\" as const, group: \"appearance\", attribute: \"molecule-builder-id\", label: { _: \"Linked Molecule Builder ID\", \"de-DE\": \"ID des verknüpften Molekülbaukastens\" }, }, newSmilesDrawer: { type: \"select\" as const, group: \"appearance\", label: { _: \"Experimental molecule drawing\", \"de-DE\": \"Experimentelle Moleküldarstellung\" }, options: [ { value: \"1\", label: { _: \"Enabled\", \"de-DE\": \"Aktiviert\" } }, { value: \"0\", label: { _: \"Disabled\", \"de-DE\": \"Deaktiviert\" } }, ], }, thumbnailBadges: { type: Boolean, group: \"appearance\", label: { _: \"Label thumbnail sources\", \"de-DE\": \"Vorschaubild-Quellen anzeigen\" }, }, enablexAPI: { type: Boolean, group: \"analytics\", label: { _: \"Send xAPI statements\", \"de-DE\": \"xAPI-Statements senden\" }, }, xAPIKey: { type: \"password\" as const, group: \"analytics\", label: { _: \"xAPI key\", \"de-DE\": \"xAPI-Schlüssel\" }, }, ...INTERFACE_LOCK_OPTIONS, }"
-            },
-            {
-              "kind": "field",
-              "name": "options"
-            },
-            {
-              "kind": "field",
-              "name": "optionGroups"
+              "readonly": true
             },
             {
               "kind": "field",
@@ -714,30 +693,12 @@
             },
             {
               "kind": "field",
-              "name": "optionGroups",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ content: { label: localizedLabel(\"Content\", \"Inhalt\"), collapsible: true, advanced: false }, appearance: { label: localizedLabel(\"Appearance\", \"Darstellung\"), collapsible: true, advanced: false }, interface: { label: localizedLabel(\"Learner interface\", \"Oberfläche für Lernende\"), collapsible: true, advanced: false }, }"
-            },
-            {
-              "kind": "field",
               "name": "options",
               "type": {
                 "text": "object"
               },
-              "static": true,
-              "default": "{ pauseShellElectrons: { ...pauseShellElectronsOption, group: \"appearance\" }, ...INTERFACE_LOCK_OPTIONS, initialElement: { type: \"number\" as const, group: \"content\", attribute: \"initial-element\", label: localizedLabel(\"Initial element (atomic number)\", \"Startelement (Ordnungszahl)\"), description: localizedLabel( \"Atomic number from 1 to 118. Leave empty for no initial selection.\", \"Ordnungszahl von 1 bis 118. Leer lassen für keine Vorauswahl.\", ), min: 1, max: 118, step: 1, }, view: { type: \"select\" as const, group: \"appearance\", label: localizedLabel(\"Layout\", \"Darstellung\"), options: [ { value: \"auto\", label: localizedLabel(\"Automatic\", \"Automatisch\") }, { value: \"table\", label: localizedLabel(\"Table\", \"Tabelle\") }, { value: \"list\", label: localizedLabel(\"List\", \"Liste\") }, ], }, }"
-            },
-            {
-              "kind": "field",
-              "name": "actions",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ clearInitialElement: { label: { _: \"Clear initial element\", de: \"Startelement entfernen\" } }, }"
+              "readonly": true,
+              "default": "{ clearInitialElement: { type: \"button\" as const, label: { _: \"Clear initial element\", de: \"Startelement entfernen\" } }, content: { label: localizedLabel(\"Content\", \"Inhalt\"), open: true, controls: { initialElement: { type: \"number\" as const, attribute: \"initial-element\", label: localizedLabel(\"Initial element (atomic number)\", \"Startelement (Ordnungszahl)\"), description: localizedLabel( \"Atomic number from 1 to 118. Leave empty for no initial selection.\", \"Ordnungszahl von 1 bis 118. Leer lassen für keine Vorauswahl.\", ), min: 1, max: 118, step: 1, }, }, }, appearance: { label: localizedLabel(\"Appearance\", \"Darstellung\"), open: true, controls: { pauseShellElectrons: { ...pauseShellElectronsOption }, view: { type: \"select\" as const, label: localizedLabel(\"Layout\", \"Darstellung\"), options: [ { value: \"auto\", label: localizedLabel(\"Automatic\", \"Automatisch\") }, { value: \"table\", label: localizedLabel(\"Table\", \"Tabelle\") }, { value: \"list\", label: localizedLabel(\"List\", \"Liste\") }, ], }, }, }, interface: { label: localizedLabel(\"Learner interface\", \"Oberfläche für Lernende\"), open: true, controls: { ...INTERFACE_LOCK_OPTIONS, }, }, }"
             },
             {
               "kind": "field",
@@ -992,8 +953,8 @@
               "type": {
                 "text": "object"
               },
-              "static": true,
-              "default": "{ elementSourceId: { type: \"string\" as const, attribute: \"element-source-id\", label: localizedLabel(\"Linked periodic table ID\", \"ID des verknüpften Periodensystems\"), }, labId: { type: \"string\" as const, attribute: \"lab-id\", label: localizedLabel(\"Linked ChemLab ID\", \"ID des verknüpften ChemLab\"), }, pauseShellElectrons: pauseShellElectronsOption, lockedView: builderViewLockOption, ...INTERFACE_LOCK_OPTIONS, }"
+              "readonly": true,
+              "default": "{ elementSourceId: { type: \"text\" as const, attribute: \"element-source-id\", label: localizedLabel(\"Linked periodic table ID\", \"ID des verknüpften Periodensystems\"), }, labId: { type: \"text\" as const, attribute: \"lab-id\", label: localizedLabel(\"Linked ChemLab ID\", \"ID des verknüpften ChemLab\"), }, pauseShellElectrons: pauseShellElectronsOption, lockedView: builderViewLockOption, ...INTERFACE_LOCK_OPTIONS, }"
             },
             {
               "kind": "field",

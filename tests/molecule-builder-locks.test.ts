@@ -68,7 +68,7 @@ test("every interface switch carries its own boolean option and attribute", () =
 	};
 	for (const region of regions) {
 		const option = INTERFACE_LOCK_OPTIONS[region];
-		assert.equal(option.type, "boolean", region);
+		assert.equal(option.type, "checkbox", region);
 		assert.equal(option.attribute, attributes[region], region);
 		assert.ok(option.label._, region);
 		assert.ok(option.label["de-DE"], region);

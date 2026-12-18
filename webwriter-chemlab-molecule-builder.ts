@@ -160,13 +160,13 @@ export class ChemLabMoleculeBuilder extends LitElementWw {
 		"sl-badge": SlBadge, "sl-button": SlButton, "sl-button-group": SlButtonGroup, "sl-details": SlDetails, "sl-icon": SlIcon,
 		"sl-input": SlInput, "sl-popup": SlPopup, "sl-spinner": SlSpinner, "sl-tag": SlTag,
 	};
-	static options = {
+	readonly options = {
 		elementSourceId: {
-			type: "string" as const, attribute: "element-source-id",
+			type: "text" as const, attribute: "element-source-id",
 			label: localizedLabel("Linked periodic table ID", "ID des verknüpften Periodensystems"),
 		},
 		labId: {
-			type: "string" as const, attribute: "lab-id",
+			type: "text" as const, attribute: "lab-id",
 			label: localizedLabel("Linked ChemLab ID", "ID des verknüpften ChemLab"),
 		},
 		pauseShellElectrons: pauseShellElectronsOption,

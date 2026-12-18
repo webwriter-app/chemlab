@@ -59,8 +59,7 @@ test("every interface switch carries its own boolean option and attribute", () =
 	};
 	for (const region of regions) {
 		const option = INTERFACE_LOCK_OPTIONS[region];
-		assert.equal(option.type, "boolean", region);
-		assert.equal(option.group, "interface", region);
+		assert.equal(option.type, "checkbox", region);
 		assert.equal(option.attribute, attributes[region], region);
 		assert.ok(option.label._, region);
 		assert.ok(option.label["de-DE"], region);
@@ -70,8 +69,8 @@ test("every interface switch carries its own boolean option and attribute", () =
 });
 
 test("the laboratory publishes the options and guards every learner region", () => {
-	assert.match(source, /\.\.\.INTERFACE_LOCK_OPTIONS/);
-	assert.match(source, /interface: \{ label: \{ _: "Learner interface", "de-DE": "Oberfläche für Lernende" \}/);
+	assert.match(source, /interface: \{[\s\S]*?controls: \{\s*\.\.\.INTERFACE_LOCK_OPTIONS/);
+	assert.match(source, /interface: \{\s*label: \{ _: "Learner interface", "de-DE": "Oberfläche für Lernende" \}/);
 	assert.match(source, /get canAuthor\(\): boolean/);
 	for (const region of regions) {
 		const attribute = INTERFACE_LOCK_OPTIONS[region].attribute;

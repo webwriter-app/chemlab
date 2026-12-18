@@ -31,7 +31,7 @@ import SlTag from "@shoelace-style/shoelace/dist/components/tag/tag.component.js
 import SlTooltip from "@shoelace-style/shoelace/dist/components/tooltip/tooltip.component.js";
 import { setBasePath } from "@shoelace-style/shoelace/dist/utilities/base-path.js";
 setBasePath("@shoelace-style/shoelace/dist");
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@webwriter/lit/shoelace.css";
 
 import {
 	CATEGORIES,
@@ -414,42 +414,49 @@ export class ChemLabPeriodicTable extends LitElementWw {
 		"sl-tooltip": SlTooltip,
 	};
 
-	static optionGroups = {
-		content: { label: localizedLabel("Content", "Inhalt"), collapsible: true, advanced: false },
-		appearance: { label: localizedLabel("Appearance", "Darstellung"), collapsible: true, advanced: false },
-		interface: { label: localizedLabel("Learner interface", "Oberfläche für Lernende"), collapsible: true, advanced: false },
-	};
-
-	static options = {
-		pauseShellElectrons: { ...pauseShellElectronsOption, group: "appearance" },
-		...INTERFACE_LOCK_OPTIONS,
-		initialElement: {
-			type: "number" as const,
-			group: "content",
-			attribute: "initial-element",
-			label: localizedLabel("Initial element (atomic number)", "Startelement (Ordnungszahl)"),
-			description: localizedLabel(
-				"Atomic number from 1 to 118. Leave empty for no initial selection.",
-				"Ordnungszahl von 1 bis 118. Leer lassen für keine Vorauswahl.",
-			),
-			min: 1,
-			max: 118,
-			step: 1,
+	readonly options = {
+		clearInitialElement: { type: "button" as const, label: { _: "Clear initial element", de: "Startelement entfernen" } },
+		content: {
+			label: localizedLabel("Content", "Inhalt"),
+			open: true,
+			controls: {
+				initialElement: {
+					type: "number" as const,
+					attribute: "initial-element",
+					label: localizedLabel("Initial element (atomic number)", "Startelement (Ordnungszahl)"),
+					description: localizedLabel(
+						"Atomic number from 1 to 118. Leave empty for no initial selection.",
+						"Ordnungszahl von 1 bis 118. Leer lassen für keine Vorauswahl.",
+					),
+					min: 1,
+					max: 118,
+					step: 1,
+				},
+			},
 		},
-		view: {
-			type: "select" as const,
-			group: "appearance",
-			label: localizedLabel("Layout", "Darstellung"),
-			options: [
-				{ value: "auto", label: localizedLabel("Automatic", "Automatisch") },
-				{ value: "table", label: localizedLabel("Table", "Tabelle") },
-				{ value: "list", label: localizedLabel("List", "Liste") },
-			],
+		appearance: {
+			label: localizedLabel("Appearance", "Darstellung"),
+			open: true,
+			controls: {
+				pauseShellElectrons: { ...pauseShellElectronsOption },
+				view: {
+					type: "select" as const,
+					label: localizedLabel("Layout", "Darstellung"),
+					options: [
+						{ value: "auto", label: localizedLabel("Automatic", "Automatisch") },
+						{ value: "table", label: localizedLabel("Table", "Tabelle") },
+						{ value: "list", label: localizedLabel("List", "Liste") },
+					],
+				},
+			},
 		},
-	};
-
-	static actions = {
-		clearInitialElement: { label: { _: "Clear initial element", de: "Startelement entfernen" } },
+		interface: {
+			label: localizedLabel("Learner interface", "Oberfläche für Lernende"),
+			open: true,
+			controls: {
+				...INTERFACE_LOCK_OPTIONS,
+			},
+		},
 	};
 
 	/**

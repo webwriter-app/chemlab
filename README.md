@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Chemlab (`@webwriter/chemlab@2.2.0`)
-[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/chemlab`
+# Chemlab (`@webwriter/chemlab@2.3.0`)
+[License: MIT](LICENSE) · Version 2.3.0 · `npm install @webwriter/chemlab`
 
 Build molecules, explore the periodic table, and simulate chemistry experiments.
 <!-- webwriter:metadata:end -->
@@ -892,4 +892,4 @@ Examples and templates that WebWriter inserts as they are: Example: titration (`
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*

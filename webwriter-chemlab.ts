@@ -37,7 +37,7 @@ import SlTab from "@shoelace-style/shoelace/dist/components/tab/tab.component.js
 import SlTabGroup from "@shoelace-style/shoelace/dist/components/tab-group/tab-group.component.js";
 import SlTabPanel from "@shoelace-style/shoelace/dist/components/tab-panel/tab-panel.component.js";
 
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@webwriter/lit/shoelace.css";
 
 import { setAnimation } from "@shoelace-style/shoelace/dist/utilities/animation-registry.js";
 import { setBasePath } from "@shoelace-style/shoelace/dist/utilities/base-path.js";
@@ -214,48 +214,54 @@ export class ChemLab extends LitElementWw {
 	override get lang() { return effectiveLanguage(this); }
 	override set lang(value: string) { this.setAttribute("lang", value); }
 
-	static optionGroups = {
-		appearance: { label: { _: "Appearance", "de-DE": "Darstellung" }, collapsible: true, advanced: false },
-		interface: { label: { _: "Learner interface", "de-DE": "Oberfläche für Lernende" }, collapsible: true, advanced: false },
-		analytics: { label: { _: "xAPI", "de-DE": "xAPI" }, collapsible: true, advanced: true },
+	static readonly #drawer = {
+		appearance: {
+			label: { _: "Appearance", "de-DE": "Darstellung" },
+			open: true,
+			controls: {
+				moleculeBuilderId: {
+					type: "text" as const, attribute: "molecule-builder-id",
+					label: { _: "Linked Molecule Builder ID", "de-DE": "ID des verknüpften Molekülbaukastens" },
+				},
+				newSmilesDrawer: {
+					type: "select" as const,
+					label: { _: "Experimental molecule drawing", "de-DE": "Experimentelle Moleküldarstellung" },
+					options: [
+						{ value: "1", label: { _: "Enabled", "de-DE": "Aktiviert" } },
+						{ value: "0", label: { _: "Disabled", "de-DE": "Deaktiviert" } },
+					],
+				},
+				thumbnailBadges: {
+					type: "checkbox" as const,
+					label: { _: "Label thumbnail sources", "de-DE": "Vorschaubild-Quellen anzeigen" },
+				},
+			},
+		},
+		interface: {
+			label: { _: "Learner interface", "de-DE": "Oberfläche für Lernende" },
+			open: true,
+			controls: {
+				...INTERFACE_LOCK_OPTIONS,
+			},
+		},
+		analytics: {
+			label: { _: "xAPI", "de-DE": "xAPI" },
+			open: false,
+			controls: {
+				enablexAPI: {
+					type: "checkbox" as const,
+					label: { _: "Send xAPI statements", "de-DE": "xAPI-Statements senden" },
+				},
+				xAPIKey: {
+					type: "password" as const,
+					label: { _: "xAPI key", "de-DE": "xAPI-Schlüssel" },
+				},
+			},
+		},
 	};
-	static options = {
-		moleculeBuilderId: {
-			type: "string" as const, group: "appearance", attribute: "molecule-builder-id",
-			label: { _: "Linked Molecule Builder ID", "de-DE": "ID des verknüpften Molekülbaukastens" },
-		},
-		newSmilesDrawer: {
-			type: "select" as const,
-			group: "appearance",
-			label: { _: "Experimental molecule drawing", "de-DE": "Experimentelle Moleküldarstellung" },
-			options: [
-				{ value: "1", label: { _: "Enabled", "de-DE": "Aktiviert" } },
-				{ value: "0", label: { _: "Disabled", "de-DE": "Deaktiviert" } },
-			],
-		},
-		thumbnailBadges: {
-			type: Boolean,
-			group: "appearance",
-			label: { _: "Label thumbnail sources", "de-DE": "Vorschaubild-Quellen anzeigen" },
-		},
-		enablexAPI: {
-			type: Boolean,
-			group: "analytics",
-			label: { _: "Send xAPI statements", "de-DE": "xAPI-Statements senden" },
-		},
-		xAPIKey: {
-			type: "password" as const,
-			group: "analytics",
-			label: { _: "xAPI key", "de-DE": "xAPI-Schlüssel" },
-		},
-		...INTERFACE_LOCK_OPTIONS,
-	};
-	options = ChemLab.options;
-	optionGroups = ChemLab.optionGroups;
+	get options() { return drawerLabels(ChemLab.#drawer, this.lang); }
 
 	readonly message = localize(this, () => {
-		this.options = drawerLabels(ChemLab.options, this.lang);
-		this.optionGroups = drawerLabels(ChemLab.optionGroups, this.lang);
 		this.diagrams.updateLabels();
 		if (this.hasUpdated) {
 			this.displayedGridWidthMm = undefined;
@@ -3794,9 +3800,10 @@ export class ChemLab extends LitElementWw {
 					<sl-tag id="gridScale" size="small" ?hidden=${!this.canvas.gridVisible}>
 						<span class="grid-scale-line" aria-hidden="true"></span><span id="gridScaleValue"></span>
 					</sl-tag>
-					<button type="button" id="resetZoom" title=${resetZoomLabel} aria-label=${resetZoomLabel}
-						aria-describedby="zoomLevel" @click=${() => this.canvas.resetZoom()}>
+					<button type="button" id="resetZoom" title=${resetZoomLabel}
+						aria-labelledby="zoomLevel resetZoomAction" @click=${() => this.canvas.resetZoom()}>
 						<sl-tag id="zoomLevel" size="small" variant="primary">100 %</sl-tag>
+						<span id="resetZoomAction" hidden>${resetZoomLabel}</span>
 					</button>
 					<sl-button size="small" variant=${this.canvas.gridVisible ? "primary" : "default"}
 						title=${gridLabel} aria-label=${gridLabel} aria-pressed=${this.canvas.gridVisible}

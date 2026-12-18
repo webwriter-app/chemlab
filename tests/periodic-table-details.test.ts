@@ -37,6 +37,13 @@ test("the table uses the document language and fills translated placeholders", (
 	assert.equal(resolveLanguage({ getAttribute: () => "xx-ZZ" }), "en");
 });
 
+test("cell names start with the visible number, symbol and element name in order", () => {
+	for (const language of ["en", "de", "fr", "ar"]) {
+		const label = format(strings(language).cellLabel, { number: 8, name: "Oxygen", symbol: "O", category: "Nonmetal" });
+		assert.match(label, /^8 O Oxygen[,،] Nonmetal$/);
+	}
+});
+
 test("the detail card lists reference fields, including the metal lattice, in a fixed order", () => {
 	const rows = detailRows(element(26), "en");
 	assert.deepEqual(
